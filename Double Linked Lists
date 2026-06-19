@@ -1,0 +1,136 @@
+#include <iostream>
+using namespace std;
+
+// 1. STRUKTURA ČVORA (Nacrt za jedan element u memoriji)
+struct Cvor {
+    int podatak;        // Vrednost koju cuvamo
+    Cvor* prethodni;    // Pokazuje na adresu elementa ispred
+    Cvor* sledeci;      // Pokazuje na adresu elementa iza
+};
+
+// 2. STRUKTURA LISTE 
+struct DvostrukaLista {
+    Cvor* glava; // Cuva adresu prvog elementa
+    Cvor* rep;   // Cuva adresu poslednjeg elementa
+
+    // Konstruktor: Kada se lista tek napravi, prazna je (pokazivaci su nule)
+    DvostrukaLista() {
+        glava = nullptr;
+        rep = nullptr;
+    }
+
+    // --- METODA 1: DODAVANJE NA KRAJ ---
+    void dodajNaKraj(int vrednost) {
+        Cvor* novi = new Cvor(); // Trazimo od sistema memoriju za novi cvor
+        novi->podatak = vrednost;
+        novi->sledeci = nullptr; // Pocinje kao poslednji, iza njega nema nista
+
+        if (glava == nullptr) { 
+            // SLUCAJ A: Lista je potpuno prazna
+            novi->prethodni = nullptr;
+            glava = novi;
+            rep = novi; // Novi cvor je istovremeno i pocetak i kraj
+        } else {
+            // SLUCAJ B: Lista vec ima elemente (uvezivanje)
+            novi->prethodni = rep; // 1. Novi cvor gleda unazad u trenutni rep
+            rep->sledeci = novi;   // 2. Trenutni rep gleda unapred u novi cvor
+            rep = novi;            // 3. Zvanicni rep liste postaje nas novi cvor
+        }
+    }
+
+    // --- METODA 2: DODAVANJE NA POCETAK ---
+    void dodajNaPocetak(int vrednost) {
+        Cvor* novi = new Cvor();
+        novi->podatak = vrednost;
+        novi->prethodni = nullptr; // Pocinje kao prvi, ispred njega nema nista
+
+        if (glava == nullptr) {
+            // SLUCAJ A: Lista je prazna
+            novi->sledeci = nullptr;
+            glava = novi;
+            rep = novi;
+        } else {
+            // SLUCAJ B: Uvezivanje sa starom glavom
+            novi->sledeci = glava;     // 1. Novi cvor gleda unapred u staru glavu
+            glava->prethodni = novi;   // 2. Stara glava gleda unazad u novi cvor
+            glava = novi;              // 3. Zvanicna glava liste postaje novi cvor
+        }
+    }
+
+    // --- METODA 3: BRISANJE SA KRAJA ---
+    void obrisiSaKraja() {
+        if (rep == nullptr) return; // Prekidamo ako je lista vec prazna
+
+        Cvor* zaBrisanje = rep; // Pamtimo adresu zadnjeg da bi oslobodili memoriju!
+
+        if (glava == rep) {
+            // SLUCAJ A: Ostao je samo 1 element u listi
+            glava = nullptr;
+            rep = nullptr;
+        } else {
+            // SLUCAJ B: Ima vise elemenata
+            rep = rep->prethodni;    // 1. Pomeramo rep jedan korak unazad
+            rep->sledeci = nullptr;  // 2. Novom repu kidamo vezu sa onim starim
+        }
+
+        delete zaBrisanje; // OBAVEZNO: Brisemo stari rep da sprecimo Memory Leak!
+    }
+
+    // --- METODA 4: BRISANJE SA POCETKA ---
+    void obrisiSaPocetka() {
+        if (glava == nullptr) return;
+
+        Cvor* zaBrisanje = glava;
+
+        if (glava == rep) {
+            // SLUCAJ A: Ostao je samo 1 element
+            glava = nullptr;
+            rep = nullptr;
+        } else {
+            // SLUCAJ B: Ima vise elemenata
+            glava = glava->sledeci;      // 1. Pomeramo glavu jedan korak unapred
+            glava->prethodni = nullptr;  // 2. Novoj glavi kidamo vezu sa onom starom
+        }
+
+        delete zaBrisanje; // OBAVEZNO: Oslobadjamo memoriju
+    }
+
+    // --- POMOCNA METODA ZA VIZUELIZACIJU ---
+    void ispisiListu() {
+        Cvor* trenutni = glava;
+        cout << "NULL <=> ";
+        while (trenutni != nullptr) {
+            cout << "[" << trenutni->podatak << "] <=> ";
+            trenutni = trenutni->sledeci; // Krecemo se unapred kroz listu
+        }
+        cout << "NULL" << endl;
+    }
+};
+
+int main() {
+    DvostrukaLista lista;
+
+    // SCENARIO ZA PREZENTACIJU
+    cout << "1. Dodajemo 10 i 20 na kraj:" << endl;
+    lista.dodajNaKraj(10);
+    lista.dodajNaKraj(20);
+    lista.ispisiListu();
+    cout << "------------------------\n";
+
+    cout << "2. Dodajemo 5 na pocetak:" << endl;
+    lista.dodajNaPocetak(5);
+    lista.ispisiListu();
+    cout << "------------------------\n";
+
+    cout << "3. Brisemo sa kraja (brise se 20):" << endl;
+    lista.obrisiSaKraja();
+    lista.ispisiListu();
+    cout << "------------------------\n";
+
+    cout << "4. Brisemo sa pocetka (brise se 5):" << endl;
+    lista.obrisiSaPocetka();
+    lista.ispisiListu();
+    cout << "------------------------\n";
+
+    return 0;
+}

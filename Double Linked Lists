@@ -111,6 +111,12 @@ int main() {
     DvostrukaLista lista;
 
     // SCENARIO ZA PREZENTACIJU
+    
+    cout << "1. Dodajemo 7 na pocetak:" << endl;
+    lista.dodajNaPocetak(7);
+    lista.ispisiListu();
+    cout << "------------------------\n";
+    
     cout << "1. Dodajemo 10 i 20 na kraj:" << endl;
     lista.dodajNaKraj(10);
     lista.dodajNaKraj(20);
